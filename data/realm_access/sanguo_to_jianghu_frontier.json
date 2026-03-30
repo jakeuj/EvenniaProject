@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.1.0",
+  "type": "realm_access",
+  "access_id": "sanguo_to_jianghu_frontier",
+  "from_realm_id": "sanguo_mainland",
+  "to_realm_id": "jianghu_frontier",
+  "anchor_room_id": "ancient_battlefield_stela",
+  "trigger_mode": "ancient_relic",
+  "gating_rules": [
+    "完成客棧聽聞異事",
+    "取得古戰場殘碑拓本"
+  ],
+  "return_policy": "free_return",
+  "continuity": {
+    "same_character": true,
+    "preserve_core_profile": true,
+    "preserve_inventory": true,
+    "overlay_strategy": "merge_core_with_theme_overlay"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "0.1.0",
+  "type": "theme_module",
+  "theme_id": "jinyong",
+  "title": "金庸江湖首發模組",
+  "realm_id": "jianghu_frontier",
+  "entry_method": {
+    "type": "ancient_relic",
+    "anchor_location": "城郊古戰場與客棧傳聞鏈",
+    "narrative_device": "玩家從古戰場殘碑與客棧傳聞得知江湖異變，進入邊地江湖層。"
+  },
+  "faction_set": [
+    "江湖散人",
+    "地方幫會",
+    "示範門派",
+    "鏢局勢力"
+  ],
+  "energy_flavor": {
+    "display_name": "內力",
+    "narrative_source": "經脈、內功與武學修練",
+    "resource_pool_label": "內力"
+  },
+  "content_packs": [
+    "starter_jianghu_rooms",
+    "starter_jianghu_npcs",
+    "starter_sect_demo",
+    "rumor_board_jinyong"
+  ],
+  "tone_tags": [
+    "jianghu",
+    "inn",
+    "rumor",
+    "sect",
+    "martial"
+  ],
+  "core_links": {
+    "base_faction_hooks": [
+      "流民護送",
+      "官道鏢務",
+      "地方豪強與江湖人衝突"
+    ],
+    "global_reputation_links": [
+      "court_reputation",
+      "jianghu_reputation"
+    ]
+  }
+}

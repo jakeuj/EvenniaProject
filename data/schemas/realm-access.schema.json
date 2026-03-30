@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/evennia-project/schemas/realm-access.schema.json",
+  "title": "Realm Access",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "type",
+    "access_id",
+    "from_realm_id",
+    "to_realm_id",
+    "anchor_room_id",
+    "trigger_mode",
+    "gating_rules",
+    "return_policy",
+    "continuity"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "type": {
+      "const": "realm_access"
+    },
+    "access_id": {
+      "type": "string"
+    },
+    "from_realm_id": {
+      "type": "string"
+    },
+    "to_realm_id": {
+      "type": "string"
+    },
+    "anchor_room_id": {
+      "type": "string"
+    },
+    "trigger_mode": {
+      "type": "string",
+      "enum": [
+        "rumor_chain",
+        "hidden_passage",
+        "ancient_relic",
+        "rift",
+        "sea_route",
+        "dream_gate",
+        "world_event"
+      ]
+    },
+    "gating_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "return_policy": {
+      "type": "string",
+      "enum": [
+        "free_return",
+        "story_locked",
+        "cooldown_return",
+        "one_way_until_cleared"
+      ]
+    },
+    "continuity": {
+      "type": "object",
+      "required": [
+        "same_character",
+        "preserve_core_profile",
+        "preserve_inventory",
+        "overlay_strategy"
+      ],
+      "properties": {
+        "same_character": {
+          "type": "boolean"
+        },
+        "preserve_core_profile": {
+          "type": "boolean"
+        },
+        "preserve_inventory": {
+          "type": "boolean"
+        },
+        "overlay_strategy": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

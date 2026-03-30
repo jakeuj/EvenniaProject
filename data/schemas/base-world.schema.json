@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/evennia-project/schemas/base-world.schema.json",
+  "title": "Base World",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "type",
+    "world_id",
+    "title",
+    "era",
+    "core_regions",
+    "faction_axes",
+    "reputation_axes",
+    "energy_vocab_defaults",
+    "allowed_theme_ids"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "type": {
+      "const": "base_world"
+    },
+    "world_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "era": {
+      "type": "string"
+    },
+    "premise": {
+      "type": "string"
+    },
+    "core_regions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "faction_axes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "reputation_axes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "energy_vocab_defaults": {
+      "type": "object",
+      "required": [
+        "resource_pool",
+        "style_tree",
+        "status_effects"
+      ],
+      "properties": {
+        "resource_pool": {
+          "type": "string"
+        },
+        "style_tree": {
+          "type": "string"
+        },
+        "status_effects": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "allowed_theme_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

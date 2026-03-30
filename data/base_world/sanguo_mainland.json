@@ -1,0 +1,34 @@
+{
+  "schema_version": "0.1.0",
+  "type": "base_world",
+  "world_id": "sanguo_mainland",
+  "title": "漢末三國主世界",
+  "era": "群雄並起",
+  "premise": "主世界以三國亂世為地理與政治底盤，玩家從戰亂邊郡踏入官道、古戰場與江湖異變。",
+  "core_regions": [
+    "邊郡小鎮",
+    "官道",
+    "城郊古戰場",
+    "郡城外郭"
+  ],
+  "faction_axes": [
+    "朝廷",
+    "州郡",
+    "軍閥",
+    "游俠",
+    "流民"
+  ],
+  "reputation_axes": [
+    "global_reputation",
+    "court_reputation",
+    "jianghu_reputation"
+  ],
+  "energy_vocab_defaults": {
+    "resource_pool": "energy",
+    "style_tree": "style_tree",
+    "status_effects": "status_effects"
+  },
+  "allowed_theme_ids": [
+    "jinyong"
+  ]
+}

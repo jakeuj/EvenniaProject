@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/evennia-project/schemas/theme-module.schema.json",
+  "title": "Theme Module",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "type",
+    "theme_id",
+    "title",
+    "realm_id",
+    "entry_method",
+    "faction_set",
+    "energy_flavor",
+    "content_packs",
+    "tone_tags"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "type": {
+      "const": "theme_module"
+    },
+    "theme_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "realm_id": {
+      "type": "string"
+    },
+    "entry_method": {
+      "type": "object",
+      "required": [
+        "type",
+        "anchor_location",
+        "narrative_device"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "anchor_location": {
+          "type": "string"
+        },
+        "narrative_device": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "faction_set": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "energy_flavor": {
+      "type": "object",
+      "required": [
+        "display_name",
+        "narrative_source",
+        "resource_pool_label"
+      ],
+      "properties": {
+        "display_name": {
+          "type": "string"
+        },
+        "narrative_source": {
+          "type": "string"
+        },
+        "resource_pool_label": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "content_packs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "tone_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "core_links": {
+      "type": "object",
+      "properties": {
+        "base_faction_hooks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "global_reputation_links": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

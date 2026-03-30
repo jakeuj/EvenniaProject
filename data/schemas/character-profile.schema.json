@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/evennia-project/schemas/character-profile.schema.json",
+  "title": "Character Profile",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "type",
+    "character_id",
+    "core_profile",
+    "theme_overlays"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "type": {
+      "const": "character_profile"
+    },
+    "character_id": {
+      "type": "string"
+    },
+    "core_profile": {
+      "type": "object",
+      "required": [
+        "level",
+        "base_stats",
+        "equipment_slots",
+        "global_reputation"
+      ],
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "base_stats": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "minProperties": 1
+        },
+        "equipment_slots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "global_reputation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "axis",
+              "value"
+            ],
+            "properties": {
+              "axis": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "theme_overlays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "theme_id",
+          "realm_id",
+          "faction_relations",
+          "theme_resources",
+          "theme_reputation",
+          "story_flags"
+        ],
+        "properties": {
+          "theme_id": {
+            "type": "string"
+          },
+          "realm_id": {
+            "type": "string"
+          },
+          "faction_relations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "theme_resources": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "number",
+                "string",
+                "boolean"
+              ]
+            }
+          },
+          "theme_reputation": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "axis",
+                "value"
+              ],
+              "properties": {
+                "axis": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "story_flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
