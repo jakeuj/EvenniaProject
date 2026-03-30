@@ -13,6 +13,7 @@ Recommended layout:
 Current plan documents:
 
 - `docs/plans/project-roadmap.md`
+- `docs/plans/phase-01-playable-foundation.md`
 
 Current architecture/content documents:
 
@@ -26,6 +27,11 @@ Current architecture/content documents:
 Current spec documents:
 
 - `docs/specs/README.md`
+- `docs/specs/theme-module-spec.md`
+- `docs/specs/starter-importer-spec.md`
+- `docs/specs/room-tone-spec.md`
+- `docs/specs/realm-access-spec.md`
+- `docs/specs/character-profile-spec.md`
 
 Rule of thumb:
 
