@@ -22,3 +22,15 @@ class Room(ObjectParent, DefaultRoom):
     """
 
     pass
+
+
+class CrossoverRoom(Room):
+    """
+    Room typeclass carrying the metadata needed for cross-theme presentation.
+    """
+
+    def at_object_creation(self):
+        super().at_object_creation()
+        self.db.theme_id = "base_world"
+        self.db.realm_id = "sanguo_mainland"
+        self.db.tone_tags = []

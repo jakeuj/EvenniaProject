@@ -13,11 +13,17 @@ to add/remove commands from the default lineup. You can create your
 own cmdsets by inheriting from them or directly from `evennia.CmdSet`.
 
 """
+from evennia.commands.default.cmdset_account import AccountCmdSet as EvenniaAccountCmdSet
+from evennia.commands.default.cmdset_character import CharacterCmdSet as EvenniaCharacterCmdSet
+from evennia.commands.default.cmdset_session import SessionCmdSet as EvenniaSessionCmdSet
+from evennia.commands.default.cmdset_unloggedin import (
+    UnloggedinCmdSet as EvenniaUnloggedinCmdSet,
+)
 
-from evennia import default_cmds
+from .admin import CmdImportStarterWorld
 
 
-class CharacterCmdSet(default_cmds.CharacterCmdSet):
+class CharacterCmdSet(EvenniaCharacterCmdSet):
     """
     The `CharacterCmdSet` contains general in-game commands like `look`,
     `get`, etc available on in-game Character objects. It is merged with
@@ -36,7 +42,7 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         #
 
 
-class AccountCmdSet(default_cmds.AccountCmdSet):
+class AccountCmdSet(EvenniaAccountCmdSet):
     """
     This is the cmdset available to the Account at all times. It is
     combined with the `CharacterCmdSet` when the Account puppets a
@@ -51,12 +57,10 @@ class AccountCmdSet(default_cmds.AccountCmdSet):
         Populates the cmdset
         """
         super().at_cmdset_creation()
-        #
-        # any commands you add below will overload the default ones.
-        #
+        self.add(CmdImportStarterWorld())
 
 
-class UnloggedinCmdSet(default_cmds.UnloggedinCmdSet):
+class UnloggedinCmdSet(EvenniaUnloggedinCmdSet):
     """
     Command set available to the Session before being logged in.  This
     holds commands like creating a new account, logging in, etc.
@@ -74,7 +78,7 @@ class UnloggedinCmdSet(default_cmds.UnloggedinCmdSet):
         #
 
 
-class SessionCmdSet(default_cmds.SessionCmdSet):
+class SessionCmdSet(EvenniaSessionCmdSet):
     """
     This cmdset is made available on Session level once logged in. It
     is empty by default.

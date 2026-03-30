@@ -215,3 +215,19 @@ class Object(ObjectParent, DefaultObject):
     """
 
     pass
+
+
+class RealmAnchor(Object):
+    """
+    Anchor object for world-native realm entry points.
+
+    This is a lightweight typeclass for objects such as relics, stelae, gates,
+    or other in-world anchors that can later hand off to realm-access systems.
+    """
+
+    def at_object_creation(self):
+        super().at_object_creation()
+        self.db.anchor_kind = "realm_access"
+        self.db.access_id = ""
+        self.db.from_realm_id = ""
+        self.db.to_realm_id = ""
