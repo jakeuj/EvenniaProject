@@ -24,6 +24,8 @@ several more options for customizing the Guest account system.
 
 from evennia.accounts.accounts import DefaultAccount, DefaultGuest
 
+from systems.realms import DEFAULT_STARTER_ROOM_ID, ensure_core_profile, place_character_in_starter_room
+
 
 class Account(DefaultAccount):
     """
@@ -136,7 +138,12 @@ class Account(DefaultAccount):
 
     """
 
-    pass
+    def at_post_create_character(self, character, **kwargs):
+        """Apply the Phase 01 minimum profile and starter placement."""
+
+        super().at_post_create_character(character, **kwargs)
+        ensure_core_profile(character)
+        place_character_in_starter_room(character, DEFAULT_STARTER_ROOM_ID)
 
 
 class Guest(DefaultGuest):

@@ -20,7 +20,7 @@ from evennia.commands.default.cmdset_unloggedin import (
     UnloggedinCmdSet as EvenniaUnloggedinCmdSet,
 )
 
-from .admin import CmdImportStarterWorld
+from .admin import CmdImportStarterWorld, CmdStartSlice
 
 
 class CharacterCmdSet(EvenniaCharacterCmdSet):
@@ -37,6 +37,7 @@ class CharacterCmdSet(EvenniaCharacterCmdSet):
         Populates the cmdset
         """
         super().at_cmdset_creation()
+        self.add(CmdStartSlice())
         #
         # any commands you add below will overload the default ones.
         #
@@ -58,6 +59,7 @@ class AccountCmdSet(EvenniaAccountCmdSet):
         """
         super().at_cmdset_creation()
         self.add(CmdImportStarterWorld())
+        self.add(CmdStartSlice())
 
 
 class UnloggedinCmdSet(EvenniaUnloggedinCmdSet):

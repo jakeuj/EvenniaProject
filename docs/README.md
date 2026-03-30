@@ -33,6 +33,10 @@ Current spec documents:
 - `docs/specs/realm-access-spec.md`
 - `docs/specs/character-profile-spec.md`
 
+Current setup/workflow documents:
+
+- `docs/setup/gpt-authoring-guidelines.md`
+
 Rule of thumb:
 
 - If the file explains "what we want to build" or "in what order", put it in `docs/plans/`

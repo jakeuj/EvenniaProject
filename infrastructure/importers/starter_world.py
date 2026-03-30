@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from systems.realms.records import RealmAccessConfig
+from systems.realms.runtime import ANCHOR_TAG_CATEGORY, EXIT_TAG_CATEGORY, ROOM_TAG_CATEGORY
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
@@ -34,7 +35,6 @@ REQUIRED_ROOM_PACK_KEYS = ("schema_version", "type", "pack_id", "theme_id", "rea
 REQUIRED_ROOM_KEYS = ("room_id", "title", "desc", "details", "tone_tags")
 REQUIRED_EXIT_KEYS = ("exit_id", "from_room_id", "to_room_id", "key")
 REQUIRED_ANCHOR_KEYS = ("anchor_id", "room_id", "key", "anchor_kind")
-
 
 @dataclass(slots=True)
 class StarterImportSummary:
@@ -174,6 +174,239 @@ def validate_room_pack(payload: dict[str, Any], label: str) -> list[str]:
     return errors
 
 
+def validate_room_pack_links(
+    room_packs: dict[str, dict[str, Any]], realm_access: RealmAccessConfig
+) -> list[str]:
+    """Validate cross-references inside room packs."""
+
+    errors: list[str] = []
+    known_rooms: dict[str, str] = {}
+
+    for label, pack in room_packs.items():
+        for room in pack.get("rooms", []):
+            room_id = room.get("room_id")
+            if room_id in known_rooms:
+                errors.append(
+                    f"{label}: duplicate room_id {room_id!r} already defined in {known_rooms[room_id]}"
+                )
+            else:
+                known_rooms[room_id] = label
+
+    for label, pack in room_packs.items():
+        for index, exit_data in enumerate(pack.get("exits", [])):
+            from_room_id = exit_data.get("from_room_id")
+            to_room_id = exit_data.get("to_room_id")
+            if from_room_id not in known_rooms:
+                errors.append(
+                    f"{label}.exits[{index}]: unknown from_room_id {from_room_id!r}"
+                )
+            if to_room_id not in known_rooms:
+                errors.append(
+                    f"{label}.exits[{index}]: unknown to_room_id {to_room_id!r}"
+                )
+
+        for index, anchor in enumerate(pack.get("anchors", [])):
+            room_id = anchor.get("room_id")
+            if room_id not in known_rooms:
+                errors.append(f"{label}.anchors[{index}]: unknown room_id {room_id!r}")
+
+            access_id = anchor.get("access_id")
+            if access_id and access_id != realm_access.access_id:
+                errors.append(
+                    f"{label}.anchors[{index}]: unknown access_id {access_id!r}; "
+                    f"expected {realm_access.access_id!r}"
+                )
+
+    return errors
+
+
+def load_room_packs(summary: StarterImportSummary) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Load and validate starter room packs."""
+
+    room_packs = {
+        path.relative_to(PROJECT_ROOT).as_posix(): load_json(path) for path in EXPECTED_ROOM_PAYLOADS
+    }
+    errors: list[str] = []
+    for label, payload in room_packs.items():
+        summary.loaded_files[f"room_pack:{payload.get('pack_id', label)}"] = label
+        errors.extend(validate_room_pack(payload, label))
+    return room_packs, errors
+
+
+def _get_projection_object(external_id: str, category: str):
+    """Find an imported projection object by its stable external id."""
+
+    from evennia.objects.models import ObjectDB
+
+    matches = ObjectDB.objects.get_by_tag(key=external_id, category=category)
+    return matches.first() if matches else None
+
+
+def _save_key(obj, key: str) -> None:
+    if obj.key != key:
+        obj.key = key
+        obj.save(update_fields=["db_key"])
+
+
+def _sync_aliases(obj, aliases: list[str]) -> None:
+    current_aliases = sorted(obj.aliases.all())
+    wanted_aliases = sorted(aliases)
+    if current_aliases != wanted_aliases:
+        obj.aliases.clear()
+        if aliases:
+            obj.aliases.batch_add(*aliases)
+
+
+def _tag_projection(obj, external_id: str, category: str) -> None:
+    if not obj.tags.get(external_id, category=category):
+        obj.tags.add(external_id, category=category)
+
+
+def _upsert_room(
+    room_data: dict[str, Any],
+    theme_id: str,
+    realm_id: str,
+    summary: StarterImportSummary,
+):
+    """Create or update one room projection."""
+
+    from evennia import create_object
+
+    room_id = room_data["room_id"]
+    existing = _get_projection_object(room_id, ROOM_TAG_CATEGORY)
+    created = existing is None
+    room = existing or create_object("typeclasses.rooms.CrossoverRoom", key=room_data["title"])
+
+    _save_key(room, room_data["title"])
+    room.db.desc = room_data["desc"]
+    room.db.details = room_data["details"]
+    room.db.theme_id = theme_id
+    room.db.realm_id = realm_id
+    room.db.tone_tags = list(room_data["tone_tags"])
+    room.db.room_id = room_id
+    _tag_projection(room, room_id, ROOM_TAG_CATEGORY)
+
+    if created:
+        summary.created += 1
+    else:
+        summary.updated += 1
+    return room
+
+
+def _upsert_exit(
+    exit_data: dict[str, Any],
+    rooms_by_id: dict[str, Any],
+    summary: StarterImportSummary,
+):
+    """Create or update one exit projection."""
+
+    from evennia import create_object
+
+    exit_id = exit_data["exit_id"]
+    source_room = rooms_by_id[exit_data["from_room_id"]]
+    destination_room = rooms_by_id[exit_data["to_room_id"]]
+    existing = _get_projection_object(exit_id, EXIT_TAG_CATEGORY)
+    created = existing is None
+    exit_obj = existing or create_object(
+        "typeclasses.exits.Exit",
+        key=exit_data["key"],
+        location=source_room,
+        home=source_room,
+        destination=destination_room,
+    )
+
+    _save_key(exit_obj, exit_data["key"])
+    exit_obj.location = source_room
+    exit_obj.home = source_room
+    exit_obj.destination = destination_room
+    exit_obj.db.exit_id = exit_id
+    _sync_aliases(exit_obj, list(exit_data.get("aliases", [])))
+    _tag_projection(exit_obj, exit_id, EXIT_TAG_CATEGORY)
+    exit_obj.save()
+
+    if created:
+        summary.created += 1
+    else:
+        summary.updated += 1
+    return exit_obj
+
+
+def _upsert_anchor(
+    anchor_data: dict[str, Any],
+    pack_theme_id: str,
+    pack_realm_id: str,
+    realm_access: RealmAccessConfig,
+    rooms_by_id: dict[str, Any],
+    summary: StarterImportSummary,
+):
+    """Create or update one anchor projection."""
+
+    from evennia import create_object
+
+    anchor_id = anchor_data["anchor_id"]
+    room = rooms_by_id[anchor_data["room_id"]]
+    existing = _get_projection_object(anchor_id, ANCHOR_TAG_CATEGORY)
+    created = existing is None
+    anchor = existing or create_object(
+        "typeclasses.objects.RealmAnchor",
+        key=anchor_data["key"],
+        location=room,
+        home=room,
+    )
+
+    _save_key(anchor, anchor_data["key"])
+    anchor.location = room
+    anchor.home = room
+    anchor.db.desc = anchor_data.get("desc", "")
+    anchor.db.anchor_id = anchor_id
+    anchor.db.anchor_kind = anchor_data["anchor_kind"]
+    anchor.db.theme_id = pack_theme_id
+    anchor.db.realm_id = pack_realm_id
+    anchor.db.tone_tags = list(anchor_data.get("tone_tags", []))
+    anchor.db.access_id = anchor_data.get("access_id", "")
+    anchor.db.from_realm_id = realm_access.from_realm_id if anchor.db.access_id else ""
+    anchor.db.to_realm_id = realm_access.to_realm_id if anchor.db.access_id else ""
+    _sync_aliases(anchor, list(anchor_data.get("aliases", [])))
+    _tag_projection(anchor, anchor_id, ANCHOR_TAG_CATEGORY)
+    anchor.save()
+
+    if created:
+        summary.created += 1
+    else:
+        summary.updated += 1
+    return anchor
+
+
+def _apply_room_packs(
+    room_packs: dict[str, dict[str, Any]],
+    realm_access: RealmAccessConfig,
+    summary: StarterImportSummary,
+) -> None:
+    """Project room packs into Evennia objects."""
+
+    rooms_by_id: dict[str, Any] = {}
+
+    for pack in room_packs.values():
+        for room_data in pack.get("rooms", []):
+            room = _upsert_room(room_data, pack["theme_id"], pack["realm_id"], summary)
+            rooms_by_id[room_data["room_id"]] = room
+
+    for pack in room_packs.values():
+        for exit_data in pack.get("exits", []):
+            _upsert_exit(exit_data, rooms_by_id, summary)
+
+    for pack in room_packs.values():
+        for anchor_data in pack.get("anchors", []):
+            _upsert_anchor(
+                anchor_data,
+                pack_theme_id=pack["theme_id"],
+                pack_realm_id=pack["realm_id"],
+                realm_access=realm_access,
+                rooms_by_id=rooms_by_id,
+                summary=summary,
+            )
+
+
 def import_starter_world(dry_run: bool = True) -> StarterImportSummary:
     """
     Validate and summarize the Phase 01 starter world payloads.
@@ -229,14 +462,16 @@ def import_starter_world(dry_run: bool = True) -> StarterImportSummary:
         )
         return summary
 
-    room_packs = {
-        path.relative_to(PROJECT_ROOT).as_posix(): load_json(path) for path in EXPECTED_ROOM_PAYLOADS
-    }
+    room_packs, room_pack_errors = load_room_packs(summary)
+    summary.errors.extend(room_pack_errors)
+
+    room_pack_link_errors = validate_room_pack_links(room_packs, realm_access)
+    summary.errors.extend(room_pack_link_errors)
+
+    if summary.errors:
+        return summary
+
     for label, payload in room_packs.items():
-        room_pack_errors = validate_room_pack(payload, label)
-        if room_pack_errors:
-            summary.errors.extend(room_pack_errors)
-            continue
         room_count = len(payload.get("rooms", []))
         exit_count = len(payload.get("exits", []))
         anchor_count = len(payload.get("anchors", []))
@@ -244,12 +479,20 @@ def import_starter_world(dry_run: bool = True) -> StarterImportSummary:
             f"{label}: {room_count} rooms, {exit_count} exits, {anchor_count} anchors ready for import."
         )
 
-    if summary.errors:
+    if dry_run:
+        summary.notes.append(
+            "Dry-run only: use apply mode to create-or-update rooms, exits, and anchors."
+        )
+        return summary
+
+    try:
+        _apply_room_packs(room_packs, realm_access, summary)
+    except Exception as err:  # pragma: no cover - surfaced in command output
+        summary.errors.append(f"apply phase failed: {err}")
         return summary
 
     summary.notes.append(
-        "Starter room payload files are present; extend this importer with create-or-update "
-        "room, exit, and anchor projection logic next."
+        "Applied starter room packs to Evennia objects using stable-id upserts."
     )
     return summary
 
