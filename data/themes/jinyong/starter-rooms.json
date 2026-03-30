@@ -1,0 +1,161 @@
+{
+  "schema_version": "0.1.0",
+  "type": "starter_room_pack",
+  "pack_id": "jinyong_starter_jianghu_rooms",
+  "theme_id": "jinyong",
+  "realm_id": "jianghu_frontier",
+  "rooms": [
+    {
+      "room_id": "jianghu_forest_path",
+      "title": "山林小徑",
+      "desc": "林間小徑曲折隱伏，枯葉下踩得出輕重不同的腳印，像總有人先一步來、又故意不讓人看清去向。枝頭風聲帶著潮氣與淡淡藥草香，遠處偶有兵刃相擊般的清響，讓人知道這裡的平靜只是江湖人習慣的平靜。",
+      "details": {
+        "腳印": "腳印有深有淺，既有粗鞋留下的痕，也有步法極輕的人刻意掠過的痕跡。",
+        "藥草香": "氣味不像野草自生，更像有人常在附近煎藥或處理跌打損傷。"
+      },
+      "tone_tags": [
+        "jianghu",
+        "forest",
+        "hidden-travel"
+      ]
+    },
+    {
+      "room_id": "hidden_cave",
+      "title": "藏風山洞",
+      "desc": "洞中不深，石壁卻留下斷斷續續的劍痕與掌印，像曾有人在此匆忙藏身，也曾有人在此短暫論武。角落裡還有乾透的草席與熄冷的火堆，證明這不是全無人煙的荒洞，而是江湖路上供人喘息與提防的暗處。",
+      "details": {
+        "劍痕": "幾道劍痕前淺後深，出手的人力道收放有度，不像尋常人胡亂劈砍。",
+        "火堆": "火堆旁散著些細碎木灰，顯然不久前還有人在這裡停過腳。"
+      },
+      "tone_tags": [
+        "jianghu",
+        "cave",
+        "martial-traces"
+      ]
+    },
+    {
+      "room_id": "sect_outskirts",
+      "title": "門派外圍",
+      "desc": "山腰石階並不張揚，卻被掃得乾淨，兩側竹影深深，把外人與內門弟子的腳步自然分開。守在路口的年輕弟子不曾出聲喝斥，只是打量來人的呼吸與步伐，那種不動聲色的試探，比明刀明槍更像江湖門檻。",
+      "details": {
+        "石階": "石階邊角磨得發亮，足見有人長年往返其間，卻不容閒人隨意踏上。",
+        "竹影": "竹影隨風搖動，時遮時現，像把視線與去路都藏進了一層不言明的規矩裡。"
+      },
+      "tone_tags": [
+        "jianghu",
+        "sect",
+        "threshold"
+      ]
+    },
+    {
+      "room_id": "training_court",
+      "title": "練功場",
+      "desc": "場地不大，地面卻踩得結實平整，木樁與石鎖各歸其位，連地上的沙痕都像有人用心整理過。偶爾傳來的喝聲並不粗野，反而帶著講究吐納與架勢的節奏，顯得此地把武功當作立身之本，也當作辨人之法。",
+      "details": {
+        "木樁": "木樁上密布新舊拳痕，有的勁力直入木心，有的只是浮在表面，差別一看便知。",
+        "石鎖": "石鎖被磨得光滑，提握之處最亮，顯然常有人藉此打熬筋骨。"
+      },
+      "tone_tags": [
+        "jianghu",
+        "training",
+        "sect-discipline"
+      ]
+    }
+  ],
+  "exits": [
+    {
+      "exit_id": "jianghu_forest_to_hidden_cave",
+      "from_room_id": "jianghu_forest_path",
+      "to_room_id": "hidden_cave",
+      "key": "山洞",
+      "aliases": [
+        "north",
+        "n"
+      ]
+    },
+    {
+      "exit_id": "hidden_cave_to_jianghu_forest",
+      "from_room_id": "hidden_cave",
+      "to_room_id": "jianghu_forest_path",
+      "key": "林徑",
+      "aliases": [
+        "south",
+        "s"
+      ]
+    },
+    {
+      "exit_id": "hidden_cave_to_sect_outskirts",
+      "from_room_id": "hidden_cave",
+      "to_room_id": "sect_outskirts",
+      "key": "石階",
+      "aliases": [
+        "east",
+        "e"
+      ]
+    },
+    {
+      "exit_id": "sect_outskirts_to_hidden_cave",
+      "from_room_id": "sect_outskirts",
+      "to_room_id": "hidden_cave",
+      "key": "山洞",
+      "aliases": [
+        "west",
+        "w"
+      ]
+    },
+    {
+      "exit_id": "sect_outskirts_to_training_court",
+      "from_room_id": "sect_outskirts",
+      "to_room_id": "training_court",
+      "key": "練功場",
+      "aliases": [
+        "north",
+        "n"
+      ]
+    },
+    {
+      "exit_id": "training_court_to_sect_outskirts",
+      "from_room_id": "training_court",
+      "to_room_id": "sect_outskirts",
+      "key": "外圍石階",
+      "aliases": [
+        "south",
+        "s"
+      ]
+    }
+  ],
+  "anchors": [
+    {
+      "anchor_id": "jianghu_frontier_entry",
+      "room_id": "jianghu_forest_path",
+      "key": "裂紋石門",
+      "aliases": [
+        "石門",
+        "裂隙"
+      ],
+      "anchor_kind": "realm_entry",
+      "access_id": "sanguo_to_jianghu_frontier",
+      "desc": "半埋在藤蔓間的石門留著一道不自然的裂紋，靠近時能感到微微涼意從縫隙裡透出，像是另一段江湖路正從此處悄悄接上。",
+      "tone_tags": [
+        "crossover-entry",
+        "jianghu",
+        "mystery"
+      ]
+    },
+    {
+      "anchor_id": "training_court_notice",
+      "room_id": "training_court",
+      "key": "木牌",
+      "aliases": [
+        "告示木牌"
+      ],
+      "anchor_kind": "training_hint",
+      "desc": "木牌上寫著幾條簡短規矩，字勢端正卻有勁，既像告誡新來者，也像在默默衡量誰能真正留下。",
+      "tone_tags": [
+        "sect-discipline",
+        "training",
+        "onboarding"
+      ]
+    }
+  ]
+}

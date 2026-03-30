@@ -30,6 +30,11 @@ EXPECTED_ROOM_PAYLOADS = [
     DATA_DIR / "themes" / "jinyong" / "starter-rooms.json",
 ]
 
+REQUIRED_ROOM_PACK_KEYS = ("schema_version", "type", "pack_id", "theme_id", "realm_id", "rooms")
+REQUIRED_ROOM_KEYS = ("room_id", "title", "desc", "details", "tone_tags")
+REQUIRED_EXIT_KEYS = ("exit_id", "from_room_id", "to_room_id", "key")
+REQUIRED_ANCHOR_KEYS = ("anchor_id", "room_id", "key", "anchor_kind")
+
 
 @dataclass(slots=True)
 class StarterImportSummary:
@@ -122,6 +127,53 @@ def validate_payload(payload: dict[str, Any], schema: dict[str, Any], label: str
     return errors
 
 
+def validate_room_pack(payload: dict[str, Any], label: str) -> list[str]:
+    """Validate the lightweight starter room-pack structure."""
+
+    errors: list[str] = []
+    for key in REQUIRED_ROOM_PACK_KEYS:
+        if key not in payload:
+            errors.append(f"{label}: missing required key {key!r}")
+
+    rooms = payload.get("rooms", [])
+    if not isinstance(rooms, list) or not rooms:
+        errors.append(f"{label}: rooms must be a non-empty array")
+    else:
+        for index, room in enumerate(rooms):
+            if not isinstance(room, dict):
+                errors.append(f"{label}.rooms[{index}]: expected object")
+                continue
+            for key in REQUIRED_ROOM_KEYS:
+                if key not in room:
+                    errors.append(f"{label}.rooms[{index}]: missing required key {key!r}")
+
+    exits = payload.get("exits", [])
+    if exits and not isinstance(exits, list):
+        errors.append(f"{label}: exits must be an array when present")
+    elif isinstance(exits, list):
+        for index, exit_data in enumerate(exits):
+            if not isinstance(exit_data, dict):
+                errors.append(f"{label}.exits[{index}]: expected object")
+                continue
+            for key in REQUIRED_EXIT_KEYS:
+                if key not in exit_data:
+                    errors.append(f"{label}.exits[{index}]: missing required key {key!r}")
+
+    anchors = payload.get("anchors", [])
+    if anchors and not isinstance(anchors, list):
+        errors.append(f"{label}: anchors must be an array when present")
+    elif isinstance(anchors, list):
+        for index, anchor in enumerate(anchors):
+            if not isinstance(anchor, dict):
+                errors.append(f"{label}.anchors[{index}]: expected object")
+                continue
+            for key in REQUIRED_ANCHOR_KEYS:
+                if key not in anchor:
+                    errors.append(f"{label}.anchors[{index}]: missing required key {key!r}")
+
+    return errors
+
+
 def import_starter_world(dry_run: bool = True) -> StarterImportSummary:
     """
     Validate and summarize the Phase 01 starter world payloads.
@@ -175,6 +227,24 @@ def import_starter_world(dry_run: bool = True) -> StarterImportSummary:
             "Next step: add room/exits payloads under data/base_world/ and "
             "data/themes/jinyong/ so importer can create projection objects."
         )
+        return summary
+
+    room_packs = {
+        path.relative_to(PROJECT_ROOT).as_posix(): load_json(path) for path in EXPECTED_ROOM_PAYLOADS
+    }
+    for label, payload in room_packs.items():
+        room_pack_errors = validate_room_pack(payload, label)
+        if room_pack_errors:
+            summary.errors.extend(room_pack_errors)
+            continue
+        room_count = len(payload.get("rooms", []))
+        exit_count = len(payload.get("exits", []))
+        anchor_count = len(payload.get("anchors", []))
+        summary.notes.append(
+            f"{label}: {room_count} rooms, {exit_count} exits, {anchor_count} anchors ready for import."
+        )
+
+    if summary.errors:
         return summary
 
     summary.notes.append(

@@ -1,0 +1,162 @@
+{
+  "schema_version": "0.1.0",
+  "type": "starter_room_pack",
+  "pack_id": "sanguo_mainland_starter_rooms",
+  "theme_id": "base_world",
+  "realm_id": "sanguo_mainland",
+  "rooms": [
+    {
+      "room_id": "frontier_town",
+      "title": "邊郡小鎮",
+      "desc": "低矮土牆圍著這座風沙常入的小鎮，鎮口的木牌被歲月與刀痕削得起毛。幾名避亂流民在牆根燒水，巡夜的鄉勇提著殘舊長矛來回張望，人人說話都壓著嗓子，像怕一陣更壞的軍報突然追上門來。",
+      "details": {
+        "木牌": "鎮口木牌上還勉強看得出地名，牌角裂開，旁邊另釘了幾張徵糧與徵丁告示。",
+        "流民": "他們衣衫盡是塵土與補丁，鍋裡煮的只是稀得見底的野菜湯，卻仍小心護著那點火種。"
+      },
+      "tone_tags": [
+        "war-torn",
+        "frontier",
+        "civilian-pressure"
+      ]
+    },
+    {
+      "room_id": "frontier_road",
+      "title": "邊郡官道",
+      "desc": "官道早失了平整，車轍與馬蹄把黃土踩成一道道硬痕。道旁折斷的旗杆半埋在土裡，偶有驛騎急急掠過，也只是揚起一片灰塵，不肯在這片多事地多停半刻。",
+      "details": {
+        "車轍": "深淺不一的車轍一直延向遠方，新的覆在舊的上頭，像一串無人記得的逃難路。",
+        "旗杆": "旗杆上只剩幾縷破布，顏色早被風吹日曬磨得發灰，看不出原屬哪一方。"
+      },
+      "tone_tags": [
+        "dusty",
+        "road",
+        "military-aftermath"
+      ]
+    },
+    {
+      "room_id": "ancient_battlefield",
+      "title": "城郊古戰場",
+      "desc": "這片荒地上仍留著當年兵火的痕跡，碎裂甲片與焦黑木樁時不時從土裡露出來。風掠過時，草聲像極了遠處兵刃交鳴，讓人忍不住放輕腳步。戰場中央斜立著一方殘碑，碑面刻痕斷續，卻隱約透著與江湖傳聞相連的古怪意味。",
+      "details": {
+        "甲片": "半埋的甲片早已鏽死，邊緣捲起，像一口嚥不下去的舊怨。",
+        "殘碑": "殘碑上有被人反覆摩挲過的痕跡，幾道模糊紋路與一般軍中碑記不太相同，像是另藏了什麼線索。"
+      },
+      "tone_tags": [
+        "battlefield",
+        "ancient-relic",
+        "rumor-hook"
+      ]
+    },
+    {
+      "room_id": "frontier_inn",
+      "title": "邊鎮客棧",
+      "desc": "客棧門簾油得發亮，裡頭混著酒氣、藥草味與長途行旅的塵土氣。掌櫃一面撥算盤，一面聽著各路客人低聲談論路上怪事，鏢客、逃戶與自稱跑江湖的人擠在同一間屋裡，誰都裝作不經意，耳朵卻比誰都豎得高。",
+      "details": {
+        "算盤": "掌櫃的手指在算盤珠上打得飛快，像是在算酒錢，也像在算誰值得多看一眼。",
+        "傳聞板": "牆邊釘著一塊舊木板，上頭貼滿尋人、護送與古怪見聞的紙條，有幾張還提到古戰場的殘碑。"
+      },
+      "tone_tags": [
+        "inn",
+        "rumor",
+        "jianghu-hook"
+      ]
+    }
+  ],
+  "exits": [
+    {
+      "exit_id": "frontier_town_to_frontier_road",
+      "from_room_id": "frontier_town",
+      "to_room_id": "frontier_road",
+      "key": "官道",
+      "aliases": [
+        "east",
+        "e"
+      ]
+    },
+    {
+      "exit_id": "frontier_road_to_frontier_town",
+      "from_room_id": "frontier_road",
+      "to_room_id": "frontier_town",
+      "key": "鎮口",
+      "aliases": [
+        "west",
+        "w"
+      ]
+    },
+    {
+      "exit_id": "frontier_road_to_ancient_battlefield",
+      "from_room_id": "frontier_road",
+      "to_room_id": "ancient_battlefield",
+      "key": "古戰場",
+      "aliases": [
+        "north",
+        "n"
+      ]
+    },
+    {
+      "exit_id": "ancient_battlefield_to_frontier_road",
+      "from_room_id": "ancient_battlefield",
+      "to_room_id": "frontier_road",
+      "key": "官道",
+      "aliases": [
+        "south",
+        "s"
+      ]
+    },
+    {
+      "exit_id": "ancient_battlefield_to_frontier_inn",
+      "from_room_id": "ancient_battlefield",
+      "to_room_id": "frontier_inn",
+      "key": "客棧",
+      "aliases": [
+        "east",
+        "e"
+      ]
+    },
+    {
+      "exit_id": "frontier_inn_to_ancient_battlefield",
+      "from_room_id": "frontier_inn",
+      "to_room_id": "ancient_battlefield",
+      "key": "古戰場",
+      "aliases": [
+        "west",
+        "w"
+      ]
+    }
+  ],
+  "anchors": [
+    {
+      "anchor_id": "ancient_battlefield_stela",
+      "room_id": "ancient_battlefield",
+      "key": "殘碑",
+      "aliases": [
+        "石碑",
+        "殘破石碑"
+      ],
+      "anchor_kind": "realm_access",
+      "access_id": "sanguo_to_jianghu_frontier",
+      "desc": "碑身佈滿裂痕，卻仍能看出幾筆與軍中碑記格格不入的刻線。若先在客棧聽過風聲，再回頭細看，便會覺得這不是單純記戰功的舊碑。",
+      "tone_tags": [
+        "ancient-relic",
+        "crossover-hook",
+        "jianghu-clue"
+      ]
+    },
+    {
+      "anchor_id": "frontier_inn_rumor_board",
+      "room_id": "frontier_inn",
+      "key": "傳聞板",
+      "aliases": [
+        "告示板",
+        "木板"
+      ],
+      "anchor_kind": "rumor_source",
+      "desc": "木板上釘滿護送、尋人與失物告示，其中幾張以潦草筆跡提到古戰場殘碑夜裡映出奇怪紋光，像是在邀人追查。",
+      "tone_tags": [
+        "rumor",
+        "quest-hook",
+        "jianghu-clue"
+      ]
+    }
+  ]
+}
