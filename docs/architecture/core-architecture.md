@@ -35,11 +35,35 @@ commands / services / systems
 same-character cross-theme play
 ```
 
-## Suggested Project Layout
+## Evennia Game Dir Reality
+
+For this project, the repo root is intended to become the Evennia game dir root.
+
+That means `H:/repos/EvenniaProject` should eventually contain the standard Evennia game-dir folders directly:
 
 ```text
-mygame/
+EvenniaProject/
 ├─ server/
+├─ commands/
+├─ typeclasses/
+├─ world/
+├─ web/
+├─ docs/
+├─ data/
+└─ ...
+```
+
+This matters because `evennia --init mygame` creates a new child folder called `mygame/`; it does not turn the current non-empty repo root into a game dir in place.
+
+## Suggested Project Layout
+
+The layout below is a responsibility map, not the literal folder tree Evennia will generate on day one.
+
+```text
+EvenniaProject/
+├─ server/
+├─ commands/
+├─ typeclasses/
 ├─ world/
 │  ├─ base_world/
 │  ├─ realm_access/
@@ -52,13 +76,8 @@ mygame/
 │  ├─ quests/
 │  ├─ items/
 │  └─ events/
-├─ game/
-│  ├─ typeclasses/
-│  ├─ commands/
-│  ├─ systems/
-│  ├─ services/
-│  ├─ scripts/
-│  └─ utils/
+├─ systems/
+├─ services/
 ├─ infrastructure/
 │  ├─ importers/
 │  ├─ exporters/
@@ -70,7 +89,11 @@ mygame/
 
 ## Module Boundaries
 
-### `game/typeclasses/`
+Phase 01 should stay close to Evennia's native root-level layout. Add `systems/`, `services/`, `infrastructure/`, or other project-specific packages only when a working slice proves they are needed.
+
+## Module Boundaries
+
+### `typeclasses/`
 
 Responsible for:
 
@@ -85,7 +108,7 @@ Not responsible for:
 - realm transition rules
 - theme switching logic
 
-### `game/commands/`
+### `commands/`
 
 Responsible for:
 
@@ -99,7 +122,7 @@ Not responsible for:
 - reputation calculation
 - realm-access validation
 
-### `game/systems/`
+### `systems/`
 
 This is the rules core.
 
@@ -113,7 +136,7 @@ Recommended subsystems:
 - `quests/`
 - `events/`
 
-### `game/systems/realms/`
+### `systems/realms/`
 
 This is the new crossover-critical subsystem.
 
